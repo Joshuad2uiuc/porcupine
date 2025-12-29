@@ -1,0 +1,347 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+generator zod {
+  provider                         = "zod-prisma-types"
+  output                           = "../src/shared/validation/generated"
+  addIncludeType                   = "false"
+  addInputTypeValidation           = "true"
+  addSelectType                    = "false"
+  coerceDate                       = "true"
+  createInputTypes                 = "true"
+  createModelTypes                 = "true"
+  createOptionalDefaultValuesTypes = "true"
+  createPartialTypes               = "true"
+  createRelationValuesTypes        = "false"
+  useDefaultValidators             = "false"
+  useMultipleFiles                 = "true"
+  validateWhereUniqueInput         = "false"
+  writeNullishInModelTypes         = "false"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    String               @id @default(cuid())
+  email                 String               @unique @db.VarChar(255)
+  name                  String               @db.VarChar(255)
+  handle                String               @unique @db.VarChar(50)
+  passwordHash          String               @db.VarChar(255)
+  role                  UserRole             @default(USER)
+  createdAt             DateTime             @default(now())
+  deletedAt             DateTime?
+  failedLoginAttempts   Int                  @default(0)
+  lastFailedLoginAt     DateTime?
+  lockedUntil           DateTime?
+  firstCatalogedContent Content[]            @relation("FirstCatalog")
+  blockedDomains        Domain[]             @relation("BlockedDomains")
+  following             Follow[]             @relation("UserFollowing")
+  followers             Follow[]             @relation("UserFollowers")
+  libraryItems          LibraryItem[]
+  lists                 List[]
+  passwordResetTokens   PasswordResetToken[]
+  posts                 Post[]
+  queues                Queue[]
+  sessions              Session[]
+  contentStatuses       UserContentStatus[]
+
+  @@index([email, lockedUntil])
+  @@index([deletedAt])
+}
+
+model Follow {
+  id          Int      @id @default(autoincrement())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+  follower    User     @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followerId])
+  @@index([followingId])
+}
+
+model Author {
+  id        String    @id @default(cuid())
+  name      String    @unique @db.VarChar(255)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  contents  Content[]
+
+  @@index([name])
+}
+
+model Domain {
+  id          String        @id @default(cuid())
+  name        String        @unique @db.VarChar(255)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  type        DomainType    @default(GENERAL)
+  status      DomainStatus  @default(PENDING)
+  isBlocked   Boolean       @default(false)
+  blockedAt   DateTime?
+  blockedBy   String?
+  blockReason String?
+  contents    Content[]
+  blocker     User?         @relation("BlockedDomains", fields: [blockedBy], references: [id])
+  aliases     DomainAlias[]
+
+  @@index([status])
+  @@index([type])
+  @@index([isBlocked])
+  @@index([isBlocked, blockedAt])
+}
+
+model DomainAlias {
+  id        String   @id @default(cuid())
+  domainId  String
+  alias     String   @unique @db.VarChar(255)
+  createdAt DateTime @default(now())
+  domain    Domain   @relation(fields: [domainId], references: [id], onDelete: Cascade)
+
+  @@index([domainId])
+  @@index([alias])
+}
+
+model Content {
+  id               String              @id @default(cuid())
+  title            String              @db.VarChar(500)
+  description      String?
+  type             ContentType
+  url              String?             @db.VarChar(2048)
+  isbn             String?             @unique @db.VarChar(13) // ISBN-13 format (13 digits, no hyphens)
+  coverImage       String?             @db.VarChar(2048)
+  readingTime      Int?
+  pages            Int?
+  publishedDate    DateTime?
+  authorId         String?
+  domainId         String?
+  firstCatalogedBy String?
+  parentId         String?
+  order            Int?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  deletedAt        DateTime?
+  author           Author?             @relation(fields: [authorId], references: [id])
+  domain           Domain?             @relation(fields: [domainId], references: [id])
+  firstCatalogUser User?               @relation("FirstCatalog", fields: [firstCatalogedBy], references: [id])
+  parent           Content?            @relation("ContentHierarchy", fields: [parentId], references: [id])
+  children         Content[]           @relation("ContentHierarchy")
+  libraryItems     LibraryItem[]
+  listItems        ListItem[]
+  posts            Post[]
+  queueItems       QueueItem[]
+  userStatuses     UserContentStatus[]
+
+  @@index([type])
+  @@index([type, publishedDate])
+  @@index([type, createdAt])
+  @@index([publishedDate])
+  @@index([authorId])
+  @@index([domainId])
+  @@index([firstCatalogedBy])
+  @@index([createdAt])
+  @@index([url])
+}
+
+model Post {
+  id         Int        @id @default(autoincrement())
+  userId     String
+  contentId  String
+  actionType ActionType
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  content    Content    @relation(fields: [contentId], references: [id])
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([contentId])
+  @@index([contentId, actionType])
+}
+
+model Queue {
+  id        String      @id @default(cuid())
+  userId    String
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  deletedAt DateTime?
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     QueueItem[]
+
+  @@unique([userId])
+  @@index([userId])
+  @@index([userId, deletedAt])
+}
+
+model QueueItem {
+  id        Int      @id @default(autoincrement())
+  queueId   String
+  contentId String
+  position  String   @db.VarChar(255)
+  addedAt   DateTime @default(now())
+  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  queue     Queue    @relation(fields: [queueId], references: [id], onDelete: Cascade)
+
+  @@unique([queueId, contentId])
+  @@index([queueId, position])
+  @@index([contentId])
+}
+
+model LibraryItem {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  contentId String
+  addedAt   DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, contentId])
+  @@index([userId])
+  @@index([contentId])
+}
+
+model UserContentStatus {
+  id          Int           @id @default(autoincrement())
+  userId      String
+  contentId   String
+  status      ReadingStatus
+  progress    Int?
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  content     Content       @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, contentId])
+  @@index([userId, status])
+  @@index([contentId])
+  @@index([status])
+  @@index([userId, completedAt])
+}
+
+model List {
+  id        String     @id @default(cuid())
+  userId    String
+  name      String     @db.VarChar(255)
+  isPublic  Boolean    @default(false)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  deletedAt DateTime?
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     ListItem[]
+
+  @@index([userId])
+  @@index([userId, isPublic])
+  @@index([isPublic, createdAt])
+  @@index([userId, deletedAt])
+}
+
+model ListItem {
+  id        Int      @id @default(autoincrement())
+  listId    String
+  contentId String
+  position  String   @db.VarChar(255)
+  addedAt   DateTime @default(now())
+  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  list      List     @relation(fields: [listId], references: [id], onDelete: Cascade)
+
+  @@unique([listId, contentId])
+  @@index([listId, position])
+  @@index([contentId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([userId, expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  email     String    @db.VarChar(255)
+  userId    String
+  tokenHash String    @unique @db.VarChar(255)
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tokenHash])
+  @@index([email])
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model MagicLinkToken {
+  id        String    @id @default(cuid())
+  email     String    @db.VarChar(255)
+  tokenHash String    @unique @db.VarChar(255)
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  @@index([tokenHash])
+  @@index([email])
+  @@index([expiresAt])
+}
+
+enum ContentType {
+  ARTICLE
+  BOOK
+  PAPER
+  ESSAY
+  BLOG
+  MAGAZINE
+  NEWSPAPER
+  OTHER
+}
+
+enum ActionType {
+  QUEUED
+  READ
+  READING
+  WROTE
+  PUBLISHED
+  BOUGHT
+}
+
+enum ReadingStatus {
+  NONE
+  READING
+  PAUSED
+  PARTIALLY_READ
+  COMPLETED
+}
+
+enum DomainType {
+  GENERAL
+  BOOK_SELLER
+  BOOK_PLATFORM
+  LIBRARY
+  ACADEMIC
+}
+
+enum UserRole {
+  USER
+  MAINTAINER
+  ADMIN
+}
+
+enum DomainStatus {
+  PENDING
+  APPROVED
+  DENIED
+}

@@ -1,0 +1,11 @@
+import type { Prisma } from '@prisma/client';
+
+import { z } from 'zod';
+
+export const DomainAliasCreateManyDomainInputSchema: z.ZodType<Prisma.DomainAliasCreateManyDomainInput> = z.object({
+  id: z.string().optional(),
+  alias: z.string(),
+  createdAt: z.coerce.date().optional(),
+}).strict();
+
+export default DomainAliasCreateManyDomainInputSchema;

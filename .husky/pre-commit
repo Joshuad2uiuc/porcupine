@@ -1,0 +1,40 @@
+#!/usr/bin/env sh
+
+echo "🔍 Running pre-commit validation..."
+
+# Run TypeScript type checking with strict rules
+echo "⚡️ Type checking with strict rules..."
+npm run typecheck || {
+  echo "❌ TypeScript type checking failed. Please fix type errors before committing."
+  echo "💡 Make sure you're not using 'any' or 'unknown' types, and all types are properly defined."
+  exit 1
+}
+
+# Run ESLint with strict AI-SLOP prevention rules
+echo "🔍 Linting with AI-SLOP prevention rules..."
+npm run lint:quiet || {
+  echo "❌ ESLint found errors. Please fix linting errors before committing."
+  echo "💡 Common issues to fix:"
+  echo "   - No try-catch blocks allowed (use proper error handling)"
+  echo "   - No chaining of ?? or || operators (use intermediate variables)"
+  echo "   - No 'any' or 'unknown' types (use proper TypeScript types)"
+  echo "   - No more than one chain of ?? or || in conditionals"
+  exit 1
+}
+
+# Additional validation for AI-SLOP patterns
+echo "🤖 Checking for AI-SLOP patterns..."
+if grep -r "^[[:space:]]*try\s*{" src/ --include="*.ts" --include="*.tsx" 2>/dev/null; then
+  echo "❌ Found try-catch blocks. These are not allowed."
+  echo "💡 Use proper error handling patterns like Result types or explicit error returns."
+  exit 1
+fi
+
+# Check for problematic 'any' usage (focusing on explicit 'any' types)
+if grep -r ": any[^n]" src/ --include="*.ts" --include="*.tsx" 2>/dev/null | grep -v "// eslint-disable" | grep -v "src/shared/validation/generated/"; then
+  echo "❌ Found 'any' types. These are not allowed."
+  echo "💡 Use proper TypeScript types or 'unknown' with type guards instead."
+  exit 1
+fi
+
+echo "✅ All checks passed! Committing code..."

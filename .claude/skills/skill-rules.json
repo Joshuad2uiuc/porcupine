@@ -1,0 +1,210 @@
+{
+    "version": "1.0",
+    "description": "Skill activation triggers for Porcupine Web. Controls when skills automatically suggest or block actions.",
+    "skills": {
+        "skill-developer": {
+            "type": "domain",
+            "enforcement": "suggest",
+            "priority": "high",
+            "description": "Meta-skill for creating and managing Claude Code skills",
+            "promptTriggers": {
+                "keywords": [
+                    "skill system",
+                    "create skill",
+                    "add skill",
+                    "skill triggers",
+                    "skill rules",
+                    "hook system",
+                    "skill development",
+                    "skill-rules.json"
+                ],
+                "intentPatterns": [
+                    "(how do|how does|explain).*?skill",
+                    "(create|add|modify|build).*?skill",
+                    "skill.*?(work|trigger|activate|system)"
+                ]
+            }
+        },
+        "solidjs-dev-guidelines": {
+            "type": "domain",
+            "enforcement": "suggest",
+            "priority": "high",
+            "description": "SolidJS/SolidStart frontend development patterns with TypeScript and linting standards",
+            "promptTriggers": {
+                "keywords": [
+                    "component",
+                    "frontend",
+                    "UI",
+                    "signal",
+                    "createSignal",
+                    "createMemo",
+                    "createEffect",
+                    "SolidJS",
+                    "Solid",
+                    "TailwindCSS",
+                    "Tailwind",
+                    "styling",
+                    "Zustand",
+                    "state management",
+                    "reactivity"
+                ],
+                "intentPatterns": [
+                    "(create|add|make|build|update|modify).*?(component|UI|page|modal|form)",
+                    "(how to|best practice).*?(component|SolidJS|signal|reactivity)",
+                    "(style|design|layout).*?(component|UI|Tailwind)"
+                ]
+            },
+            "fileTriggers": {
+                "pathPatterns": [
+                    "src/features/**/*.tsx",
+                    "src/routes/**/*.tsx",
+                    "src/shared/components/**/*.tsx",
+                    "src/**/*.tsx"
+                ],
+                "pathExclusions": [
+                    "src/routes/api/**/*.ts",
+                    "**/*.test.tsx",
+                    "**/*.spec.tsx"
+                ],
+                "contentPatterns": [
+                    "from 'solid-js'",
+                    "from '@solidjs/router'",
+                    "createSignal",
+                    "createMemo",
+                    "createEffect",
+                    ": Component",
+                    "class=.*tailwind"
+                ]
+            }
+        },
+        "solidstart-api-guidelines": {
+            "type": "domain",
+            "enforcement": "suggest",
+            "priority": "high",
+            "description": "SolidStart API routes with Prisma, Zod validation, and linting standards",
+            "promptTriggers": {
+                "keywords": [
+                    "API",
+                    "endpoint",
+                    "route",
+                    "backend",
+                    "Prisma",
+                    "database",
+                    "validation",
+                    "Zod",
+                    "authentication",
+                    "middleware",
+                    "service layer",
+                    "API route"
+                ],
+                "intentPatterns": [
+                    "(create|add|implement|build).*?(API|endpoint|route|backend)",
+                    "(fix|handle|debug).*?(error|exception|backend|API)",
+                    "(add|implement).*?(validation|middleware|auth|authentication)",
+                    "(query|fetch|save|update|delete).*?(database|Prisma)",
+                    "(how to|best practice).*?(API|route|backend|Prisma)"
+                ]
+            },
+            "fileTriggers": {
+                "pathPatterns": [
+                    "src/routes/api/**/*.ts",
+                    "src/lib/**/*.ts",
+                    "src/lib/services/**/*.ts",
+                    "src/middleware.ts"
+                ],
+                "pathExclusions": [
+                    "**/*.test.ts",
+                    "**/*.spec.ts",
+                    "src/lib/db.ts"
+                ],
+                "contentPatterns": [
+                    "export.*async.*function.*(GET|POST|PUT|DELETE|PATCH)",
+                    "APIEvent",
+                    "from '@solidjs/start/server'",
+                    "db\\.",
+                    "prisma\\.",
+                    "z\\.object",
+                    "from 'zod'"
+                ]
+            }
+        },
+        "testing-guidelines": {
+            "type": "domain",
+            "enforcement": "suggest",
+            "priority": "high",
+            "description": "Comprehensive testing guidance for smoke, unit, integration, and e2e tests with Playwright",
+            "promptTriggers": {
+                "keywords": [
+                    "test",
+                    "testing",
+                    "playwright",
+                    "e2e",
+                    "end-to-end",
+                    "integration test",
+                    "unit test",
+                    "smoke test",
+                    "test coverage",
+                    "vitest",
+                    "test failure",
+                    "debug test",
+                    "test suite",
+                    "test case",
+                    "mock",
+                    "fixture"
+                ],
+                "intentPatterns": [
+                    "(write|create|add|implement).*?(test|tests|testing)",
+                    "(run|execute).*?(test|tests|playwright)",
+                    "(fix|debug).*?(test|failing test|test failure)",
+                    "(improve|increase).*?(coverage|test coverage)",
+                    "(how to|best practice).*?(test|testing|playwright)",
+                    "test.*?(hierarchy|pyramid|strategy)"
+                ]
+            },
+            "fileTriggers": {
+                "pathPatterns": [
+                    "**/*.test.ts",
+                    "**/*.test.tsx",
+                    "**/*.spec.ts",
+                    "**/*.spec.tsx",
+                    "tests/**/*.ts",
+                    "tests/**/*.tsx",
+                    "playwright.config.ts",
+                    "vitest.config.ts"
+                ],
+                "contentPatterns": [
+                    "from '@playwright/test'",
+                    "from 'vitest'",
+                    "from '@solidjs/testing-library'",
+                    "describe\\(",
+                    "test\\(",
+                    "test\\.only",
+                    "test\\.skip",
+                    "beforeEach\\(",
+                    "afterEach\\(",
+                    "expect\\(",
+                    "toBeVisible\\(",
+                    "toHaveText\\("
+                ]
+            }
+        }
+    },
+    "notes": {
+        "enforcement_types": {
+            "suggest": "Skill suggestion appears but doesn't block execution",
+            "block": "Requires skill to be used before proceeding (guardrail)",
+            "warn": "Shows warning but allows proceeding"
+        },
+        "priority_levels": {
+            "critical": "Highest - Always trigger when matched",
+            "high": "Important - Trigger for most matches",
+            "medium": "Moderate - Trigger for clear matches",
+            "low": "Optional - Trigger only for explicit matches"
+        },
+        "customization": {
+            "pathPatterns": "Adjust to match your project structure",
+            "keywords": "Add domain-specific terms relevant to your project",
+            "intentPatterns": "Use regex for flexible user intent matching"
+        }
+    }
+}

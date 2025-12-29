@@ -1,0 +1,16 @@
+import { z } from 'zod';
+import type { Prisma } from '@prisma/client';
+import { UserArgsSchema } from "../outputTypeSchemas/UserArgsSchema"
+
+export const PasswordResetTokenSelectSchema: z.ZodType<Prisma.PasswordResetTokenSelect> = z.object({
+  id: z.boolean().optional(),
+  email: z.boolean().optional(),
+  userId: z.boolean().optional(),
+  tokenHash: z.boolean().optional(),
+  createdAt: z.boolean().optional(),
+  expiresAt: z.boolean().optional(),
+  usedAt: z.boolean().optional(),
+  user: z.union([z.boolean(),z.lazy(() => UserArgsSchema)]).optional(),
+}).strict()
+
+export default PasswordResetTokenSelectSchema;

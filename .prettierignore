@@ -1,0 +1,29 @@
+# Dependencies
+node_modules
+package-lock.json
+
+# Build outputs
+dist
+build
+.solid
+.output
+.vinxi
+
+# Cache
+.cache
+
+# Database
+prisma/migrations
+
+# Public assets
+public
+
+# Documentation
+*.md
+
+# Config files that need specific formatting
+*.json
+
+# Generated files
+**/*.d.ts
+
