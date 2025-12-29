@@ -270,6 +270,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ### Status Dropdown
 ![Status Dropdown](docs/screenshots/status-dropdown.jpg)
 
+Ignore some of the google books urls in the content, from a bug that was fixed but old screenshot works
+
 ---
 
 Built with [SolidStart](https://start.solidjs.com/)
