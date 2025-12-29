@@ -247,6 +247,29 @@ We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) f
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
+## Screenshots
+
+### Home Page
+![Home Page](docs/screenshots/home-page.jpg)
+
+### Library
+![Library](docs/screenshots/library.jpg)
+
+### Profile
+![Profile](docs/screenshots/profile.jpg)
+
+### Queue
+![Queue](docs/screenshots/queue.jpg)
+
+### Search
+![Search](docs/screenshots/search.jpg)
+
+### List Dropdown
+![List Dropdown](docs/screenshots/list-dropdown.jpg)
+
+### Status Dropdown
+![Status Dropdown](docs/screenshots/status-dropdown.jpg)
+
 ---
 
 Built with [SolidStart](https://start.solidjs.com/)
